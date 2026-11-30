@@ -15,6 +15,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Descomprimir proyecto (si subiste un .zip)
+        run: |
+          if compgen -G "*.zip" > /dev/null; then
+            rm -rf /tmp/proj && mkdir -p /tmp/proj
+            for z in *.zip; do unzip -o "$z" -d /tmp/proj; done
+            gw=$(find /tmp/proj -maxdepth 3 -name gradlew | head -1)
+            if [ -z "$gw" ]; then echo "No se encontró gradlew en el zip"; exit 1; fi
+            root=$(dirname "$gw")
+            (cd "$root" && tar cf - --exclude=.git .) | (cd "$GITHUB_WORKSPACE" && tar xf -)
+          fi
       - name: Configurar JDK 17
         uses: actions/setup-java@v4
         with:
